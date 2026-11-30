@@ -67,7 +67,7 @@ th.sortable{cursor:pointer;user-select:none}th.sortable:hover{filter:brightness(
 <div id="flt"><div class="tools"><input id="q" placeholder="아이디·닉네임 검색 (쉼표로 여러 명)"><select id="cat"></select></div><div class="tools"><div class="seg" id="seg"></div><select id="sk" title="정렬 기준"></select><button class="btn" id="sd"></button><div class="sumbar" id="sumbar"></div></div></div>
 <main id="main"><div class="empty">불러오는 중…</div></main>
 <p class="note" id="nt"></p>
-<p class="note" id="ver" style="margin-top:4px">화면 버전 2026-11-30 · 요약 카드 3개(지원금 합계 제거)</p>
+<p class="note" id="ver" style="margin-top:4px">화면 버전 2026-11-30-b · 별풍선 유지 / 지원금 표시 제거</p>
 </div>
 <div class="ov" id="ov"><div class="md" id="md"></div></div>
 <div id="toast"></div>
@@ -170,8 +170,8 @@ function menteeView(id){
   var a='<div class="bar"><button class="btn" onclick="location.hash=\'mentors\'">← 멘토 리스트</button><select id="sel">'+opt('p')+opt('m')+'</select><button class="btn adm-only" data-a="edm">멘토 정보 수정</button><button class="btn adm-only" data-a="impm">📥 멘티 엑셀 불러오기</button><button class="btn pri adm-only" data-a="addmt">+ 멘티 추가</button></div>';
   a+='<div class="box '+c.k+'"><table><thead><tr>'+['멘토 아이디','닉네임','구분','카테고리','신청일','등록일','멘티 수','상태','자격 해지일','자격 해지 사유','담당자'].map(function(t){return'<th>'+t+'</th>'}).join('')+'</tr></thead><tbody><tr><td>'+esc(c.uid)+'</td><td>'+esc(c.nick)+'</td><td>'+KN[c.k]+'</td><td>'+esc(c.cat)+'</td><td>'+esc(c.apply)+'</td><td>'+esc(c.reg)+'</td><td>'+cnt(c)+'</td><td>'+esc(stat(c))+'</td><td>'+esc(c.endDate)+'</td><td>'+esc(c.endWhy)+'</td><td>'+esc(c.mgr)+'</td></tr></tbody></table></div><div class="gap"></div>';
   var sl=function(m){var u=/^https?:\/\//i.test(m.url||'')?m.url:'';return u?'<a class="lnk" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(m.nick)+'</a>':'<span class="lnk">'+esc(m.nick)+'</span>'};
-  a+='<div class="box p"><table><thead><tr><th>멘티</th><th>상태</th><th>지원 시작일</th><th>지원 종료일</th><th>별풍선</th><th>지원금</th><th>방송일수</th><th>방송시간</th><th class="adm-only"></th></tr></thead><tbody>';
-  a+=c.ms.length?c.ms.map(function(m,i){return'<tr><td>'+sl(m)+'</td><td>'+esc(m.status)+'</td><td>'+esc(m.start)+'</td><td>'+esc(m.end)+'</td><td>'+esc(fmtN(m.bj))+'</td><td>'+esc(m.fund)+'</td><td>'+esc(m.days)+'</td><td>'+esc(m.hours)+'</td><td class="ed adm-only"><button data-a="em" data-i="'+i+'" title="수정">✎</button></td></tr>'}).join(''):'<tr><td colspan="9" class="empty">'+(!ADMIN?(c.cnt?'멘티 상세 목록이 아직 등록되지 않았어요.':'등록된 멘티가 없어요.'):c.cnt?'엑셀의 멘티 수는 '+c.cnt+'명이지만 멘티 상세 목록은 아직 없어요. “멘티 엑셀 불러오기”나 “+ 멘티 추가”로 넣을 수 있어요.':'등록된 멘티가 없어요. “멘티 엑셀 불러오기”로 넣을 수 있어요.')+'</td></tr>';
+  a+='<div class="box p"><table><thead><tr><th>멘티</th><th>상태</th><th>지원 시작일</th><th>지원 종료일</th><th>별풍선</th><th>방송일수</th><th>방송시간</th><th class="adm-only"></th></tr></thead><tbody>';
+  a+=c.ms.length?c.ms.map(function(m,i){return'<tr><td>'+sl(m)+'</td><td>'+esc(m.status)+'</td><td>'+esc(m.start)+'</td><td>'+esc(m.end)+'</td><td>'+esc(fmtN(m.bj))+'</td><td>'+esc(m.days)+'</td><td>'+esc(m.hours)+'</td><td class="ed adm-only"><button data-a="em" data-i="'+i+'" title="수정">✎</button></td></tr>'}).join(''):'<tr><td colspan="8" class="empty">'+(!ADMIN?(c.cnt?'멘티 상세 목록이 아직 등록되지 않았어요.':'등록된 멘티가 없어요.'):c.cnt?'엑셀의 멘티 수는 '+c.cnt+'명이지만 멘티 상세 목록은 아직 없어요. “멘티 엑셀 불러오기”나 “+ 멘티 추가”로 넣을 수 있어요.':'등록된 멘티가 없어요. “멘티 엑셀 불러오기”로 넣을 수 있어요.')+'</td></tr>';
   return a+'</tbody></table></div>'}
 /* ---------- 입력 폼 ---------- */
 function closeM(){$('ov').className='ov'}
@@ -194,7 +194,7 @@ function editMentor(id){
 function editMentee(i){
   var c=find(CUR);if(!c)return;var m=i>=0?c.ms[i]:{},D='YYYY-MM-DD',st=m.status||'활동중',so=['활동중','수락 대기','종료'];if(so.indexOf(st)<0)so.push(st);
   var v=clone(m);v.status=st;
-  openForm(i>=0?'멘티 수정':'멘티 추가',[{k:'nick',l:'멘티 (닉네임(아이디))'},{k:'url',l:'링크 (https://…)'},{k:'status',l:'상태',o:so},{k:'start',l:'지원 시작일',p:D},{k:'end',l:'지원 종료일',p:D},{k:'bj',l:'별풍선'},{k:'fund',l:'지원금'},{k:'days',l:'방송일수'},{k:'hours',l:'방송시간'}],v,async function(o){
+  openForm(i>=0?'멘티 수정':'멘티 추가',[{k:'nick',l:'멘티 (닉네임(아이디))'},{k:'url',l:'링크 (https://…)'},{k:'status',l:'상태',o:so},{k:'start',l:'지원 시작일',p:D},{k:'end',l:'지원 종료일',p:D},{k:'bj',l:'별풍선'},{k:'days',l:'방송일수'},{k:'hours',l:'방송시간'}],v,async function(o){
     if(o.url&&!/^https?:\/\//i.test(o.url))throw new Error('링크는 http:// 또는 https://로 시작해야 해요')
     var d=clone(c),n=Object.assign({},i>=0?c.ms[i]:{},o);delete n.note;delete n.req;delete n.why;if(i>=0)d.ms[i]=n;else d.ms.push(n);await save(d)},i>=0?function(){var d=clone(c);d.ms.splice(i,1);return save(d)}:null)}
 /* ---------- 엑셀 불러오기 ---------- */
@@ -240,7 +240,7 @@ function parseMentees(rows,links){
     if(!H)return;
     var g=function(l){return H[l]===undefined?'':(r[H[l]]||'')},nick=g('멘티');if(!nick)return;
     var u=H['멘티']!==undefined?((links[i]||[])[H['멘티']]||''):'';
-    var m={nick:nick,url:/^https?:\/\//i.test(u)?u:'',status:g('상태'),start:normDate(g('지원 시작일')),end:normDate(g('지원 종료일')),bj:g('별풍선'),fund:g('지원금'),days:g('방송일수'),hours:g('방송시간')},k=mid(m);
+    var m={nick:nick,url:/^https?:\/\//i.test(u)?u:'',status:g('상태'),start:normDate(g('지원 시작일')),end:normDate(g('지원 종료일')),bj:g('별풍선'),days:g('방송일수'),hours:g('방송시간')},k=mid(m);
     if(idx[k]!==undefined)out[idx[k]]=m;else{idx[k]=out.length;out.push(m)}});
   return out}
 function parseMenteeWB(wb){var out=[];wb.SheetNames.forEach(function(sn){var s=readSheet(wb.Sheets[sn]);out=out.concat(parseMentees(s.rows,s.links))});return out}
